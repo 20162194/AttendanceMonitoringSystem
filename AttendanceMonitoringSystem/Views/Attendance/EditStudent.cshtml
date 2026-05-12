@@ -1,0 +1,223 @@
+﻿@model AttendanceMonitoringSystem.Models.Student
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Student - Attendance System</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                min-height: 100vh;
+                color: #1a1a2e;
+            }
+
+            .navbar {
+                background: #1a1a2e;
+                color: white;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+                .navbar h2 {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    letter-spacing: 0.5px;
+                }
+
+                .navbar a {
+                    color: white;
+                    text-decoration: none;
+                    font-size: 0.85rem;
+                    background: rgba(255,255,255,0.15);
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                    transition: all 0.2s;
+                }
+
+                    .navbar a:hover {
+                        background: rgba(255,255,255,0.25);
+                    }
+
+            .container {
+                max-width: 600px;
+                margin: 2rem auto;
+                padding: 0 2rem;
+            }
+
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                border: none;
+            }
+
+            .card-header {
+                text-align: center;
+                margin-bottom: 1.5rem;
+                padding-bottom: 1rem;
+                border-bottom: 2px solid #f0f0f0;
+            }
+
+                .card-header h2 {
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    color: #1a1a2e;
+                    margin-bottom: 0.25rem;
+                }
+
+                .card-header p {
+                    font-size: 0.8rem;
+                    color: #666;
+                }
+
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 0.5rem;
+                font-weight: 600;
+                font-size: 0.85rem;
+                color: #1a1a2e;
+            }
+
+            input, select {
+                width: 100%;
+                padding: 0.75rem;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 0.85rem;
+                font-family: inherit;
+                transition: all 0.2s;
+                background: #fafafa;
+            }
+
+                input:focus, select:focus {
+                    outline: none;
+                    border-color: #1a1a2e;
+                    background: white;
+                    box-shadow: 0 0 0 2px rgba(26,26,46,0.1);
+                }
+
+            button {
+                width: 100%;
+                padding: 0.8rem;
+                background: #1a1a2e;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s;
+                margin-top: 0.5rem;
+            }
+
+                button:hover {
+                    background: #16213e;
+                    transform: translateY(-1px);
+                }
+
+            .message {
+                background: #d4edda;
+                color: #155724;
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                margin-bottom: 1.5rem;
+                border-left: 4px solid #28a745;
+                font-size: 0.85rem;
+            }
+
+            .footer {
+                text-align: center;
+                padding: 1.5rem;
+                color: rgba(255,255,255,0.6);
+                font-size: 0.75rem;
+                margin-top: 2rem;
+            }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>ATTENDANCE MONITORING SYSTEM</h2>
+        <a href="/Attendance/Students">← Back to Students</a>
+    </div>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="message">@TempData["Message"]</div>
+        }
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Edit Student</h2>
+                <p>Update the student information below</p>
+            </div>
+
+            <form method="post">
+                <input type="hidden" name="StudentId" value="@Model.StudentId" />
+
+                <div class="form-group">
+                    <label>Student Number</label>
+                    <input type="text" name="StudentNumber" value="@Model.StudentNumber" required />
+                </div>
+
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="FirstName" value="@Model.FirstName" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="LastName" value="@Model.LastName" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Course</label>
+                    <select name="Course">
+                        <option value="BSIT" @(Model.Course == "BSIT" ? "selected" : "")>BS Information Technology</option>
+                        <option value="BSCS" @(Model.Course == "BSCS" ? "selected" : "")>BS Computer Science</option>
+                        <option value="BSIS" @(Model.Course == "BSIS" ? "selected" : "")>BS Information Systems</option>
+                        <option value="BSBA" @(Model.Course == "BSBA" ? "selected" : "")>BS Business Administration</option>
+                        <option value="BSA" @(Model.Course == "BSA" ? "selected" : "")>BS Accountancy</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Year Level</label>
+                    <select name="YearLevel">
+                        <option value="1" @(Model.YearLevel == 1 ? "selected" : "")>1st Year</option>
+                        <option value="2" @(Model.YearLevel == 2 ? "selected" : "")>2nd Year</option>
+                        <option value="3" @(Model.YearLevel == 3 ? "selected" : "")>3rd Year</option>
+                        <option value="4" @(Model.YearLevel == 4 ? "selected" : "")>4th Year</option>
+                    </select>
+                </div>
+
+                <button type="submit">Update Student</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Attendance Monitoring System © 2026 | All Rights Reserved</p>
+    </div>
+</body>
+</html>

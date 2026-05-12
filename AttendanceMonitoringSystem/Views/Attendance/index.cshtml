@@ -1,0 +1,212 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Attendance Monitoring System</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: #f0f2f5;
+                color: #1a1a2e;
+            }
+
+            /* Navbar */
+            .navbar {
+                background: #1a1a2e;
+                color: white;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+                .navbar h2 {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    letter-spacing: 0.5px;
+                }
+
+            .user-info {
+                display: flex;
+                align-items: center;
+                gap: 1.5rem;
+            }
+
+                .user-info span {
+                    font-size: 0.9rem;
+                }
+
+            .logout-btn {
+                background: rgba(255,255,255,0.15);
+                color: white;
+                padding: 0.5rem 1.25rem;
+                border-radius: 6px;
+                text-decoration: none;
+                font-size: 0.85rem;
+                font-weight: 500;
+                transition: all 0.2s;
+            }
+
+                .logout-btn:hover {
+                    background: rgba(255,255,255,0.25);
+                }
+
+            /* Container */
+            .container {
+                max-width: 1200px;
+                margin: 2rem auto;
+                padding: 0 2rem;
+            }
+
+            /* Welcome Banner */
+            .welcome-banner {
+                background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+                color: white;
+                padding: 1.5rem 2rem;
+                border-radius: 12px;
+                margin-bottom: 2rem;
+            }
+
+                .welcome-banner h1 {
+                    font-size: 1.5rem;
+                    font-weight: 500;
+                    margin-bottom: 0.25rem;
+                }
+
+                .welcome-banner p {
+                    font-size: 0.85rem;
+                    opacity: 0.8;
+                }
+
+            /* Dashboard Cards */
+            .dashboard-cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                transition: all 0.2s;
+                cursor: pointer;
+                border: 1px solid #e0e0e0;
+            }
+
+                .card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                }
+
+            .card-icon {
+                font-size: 2rem;
+                color: #1a1a2e;
+                margin-bottom: 1rem;
+            }
+
+            .card h3 {
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: #1a1a2e;
+                margin-bottom: 0.5rem;
+            }
+
+            .card p {
+                font-size: 0.85rem;
+                color: #666;
+                line-height: 1.4;
+            }
+
+            /* Messages */
+            .message {
+                background: #d4edda;
+                color: #155724;
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                margin-bottom: 1.5rem;
+                border-left: 4px solid #28a745;
+                font-size: 0.85rem;
+            }
+
+            .error {
+                background: #f8d7da;
+                color: #721c24;
+                border-left-color: #dc3545;
+            }
+
+            /* Footer */
+            .footer {
+                text-align: center;
+                padding: 1.5rem;
+                color: #888;
+                font-size: 0.75rem;
+                border-top: 1px solid #e0e0e0;
+                margin-top: 2rem;
+            }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>YOUR ATTENDANCE</h2>
+        <div class="user-info">
+            <span>Welcome, @ViewBag.FullName</span>
+            <a href="/Account/Logout" class="logout-btn">Sign Out</a>
+        </div>
+    </div>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="message">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="message error">@TempData["Error"]</div>
+        }
+
+        <div class="welcome-banner">
+            <h1>Dashboard Overview</h1>
+            <p>Manage student attendance records, track time in/out, and generate reports</p>
+        </div>
+
+        <div class="dashboard-cards">
+            <div class="card" onclick="location.href='/Attendance/Students'">
+                <div class="card-icon"></div>
+                <h3>Student Management</h3>
+                <p>Add, edit, or remove student records from the system</p>
+            </div>
+            <div class="card" onclick="location.href='/Attendance/TimeIn'">
+                <div class="card-icon"></div>
+                <h3>Time In</h3>
+                <p>Record student attendance and time in logs</p>
+            </div>
+            <div class="card" onclick="location.href='/Attendance/Records'">
+                <div class="card-icon"></div>
+                <h3>Attendance Records</h3>
+                <p>View and manage all attendance history</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>PRIVACY</p>
+        </div>
+    </div>
+</body>
+</html>

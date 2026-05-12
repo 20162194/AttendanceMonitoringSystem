@@ -1,0 +1,149 @@
+﻿@model AttendanceMonitoringSystem.Models.LoginViewModel
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - YOUR ATTENDANCE</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .login-container {
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+                width: 420px;
+                padding: 2.5rem;
+            }
+
+            .login-header {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+                .login-header h1 {
+                    color: #1a1a2e;
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    margin-bottom: 0.5rem;
+                }
+
+                .login-header p {
+                    color: #666;
+                    font-size: 0.85rem;
+                }
+
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: #1a1a2e;
+                font-weight: 500;
+                font-size: 0.85rem;
+            }
+
+            input[type="text"],
+            input[type="password"] {
+                width: 100%;
+                padding: 0.75rem;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 0.9rem;
+                transition: all 0.2s;
+            }
+
+            input:focus {
+                outline: none;
+                border-color: #1a1a2e;
+            }
+
+            button {
+                width: 100%;
+                padding: 0.75rem;
+                background: #1a1a2e;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+
+                button:hover {
+                    background: #16213e;
+                }
+
+            .error-message {
+                background: #f8d7da;
+                color: #721c24;
+                padding: 0.75rem;
+                border-radius: 6px;
+                margin-bottom: 1.25rem;
+                text-align: center;
+                font-size: 0.85rem;
+                border-left: 3px solid #dc3545;
+            }
+
+            .demo-info {
+                margin-top: 1.5rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid #eee;
+                text-align: center;
+                font-size: 0.75rem;
+                color: #888;
+            }
+
+                .demo-info strong {
+                    color: #1a1a2e;
+                }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>YOUR ATTENDANCE</h1>
+            <p>Sign in to continue</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+        {
+            <div class="error-message">@Model.ErrorMessage</div>
+        }
+
+        <form method="post">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="Username" required autocomplete="off" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="Password" required />
+            </div>
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="demo-info">
+            <strong>Demo Credentials</strong><br />
+            Username: admin &nbsp;|&nbsp; Password: admin123
+        </div>
+    </div>
+</body>
+</html>

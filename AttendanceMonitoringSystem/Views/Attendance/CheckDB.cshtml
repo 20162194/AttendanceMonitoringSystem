@@ -1,0 +1,125 @@
+﻿@{
+    Layout = null;
+    string result = "";
+    string usersFound = "";
+    try
+    {
+        var db = new AttendanceMonitoringSystem.Services.DatabaseHelper();
+        
+        // Check if AttendanceDB exists
+        var databases = db.ExecuteQuery("SHOW DATABASES");
+        bool dbExists = false;
+        foreach (System.Data.DataRow row in databases.Rows)
+        {
+            if (row[0].ToString() == "attendancedb")
+            {
+                dbExists = true;
+                break;
+            }
+        }
+        
+        if (!dbExists)
+        {
+            result = "❌ Database 'AttendanceDB' does not exist!";
+        }
+        else
+        {
+            // Check users table
+            try
+            {
+                var users = db.ExecuteQuery("SELECT * FROM users");
+                usersFound = "Found " + users.Rows.Count + " user(s) in database.";
+                
+                if (users.Rows.Count > 0)
+                {
+                    result = "✅ Database exists with users!";
+                }
+                else
+                {
+                    result = "⚠️ Database exists but NO users found!";
+                }
+            }
+            catch (Exception ex)
+            {
+                result = "❌ Users table doesn't exist: " + ex.Message;
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        result = "❌ Connection Error: " + ex.Message;
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Database Check</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        pre { background: #f0f0f0; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Database Diagnostic</h1>
+    <div class="@(result.Contains("✅") ? "success" : (result.Contains("⚠️") ? "warning" : "error"))">
+        <h2>@result</h2>
+    </div>
+    <p>@usersFound</p>
+    <hr />
+    <h3>To fix, run this in MySQL Workbench:</h3>
+    <pre>
+-- Create database
+CREATE DATABASE IF NOT EXISTS AttendanceDB;
+USE AttendanceDB;
+
+-- Create users table
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    role ENUM('admin', 'teacher', 'student') DEFAULT 'student',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert admin user (password: admin123)
+INSERT INTO users (username, password, full_name, role) 
+VALUES ('admin', 'admin123', 'System Administrator', 'admin')
+ON DUPLICATE KEY UPDATE username=username;
+
+-- Create students table
+CREATE TABLE IF NOT EXISTS students (
+    student_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_number VARCHAR(20) UNIQUE NOT NULL,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    course VARCHAR(50) NOT NULL,
+    year_level INT NOT NULL,
+    status ENUM('active', 'inactive') DEFAULT 'active'
+);
+
+-- Create attendance table
+CREATE TABLE IF NOT EXISTS attendance (
+    attendance_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    date DATE NOT NULL,
+    time_in TIME,
+    time_out TIME,
+    status ENUM('present', 'late', 'absent', 'excused') DEFAULT 'present',
+    remarks TEXT,
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_attendance (student_id, date)
+);
+
+-- Insert sample students
+INSERT IGNORE INTO students (student_number, first_name, last_name, course, year_level) VALUES
+('2024-001', 'John', 'Doe', 'BSIT', 3),
+('2024-002', 'Jane', 'Smith', 'BSCS', 3),
+('2024-003', 'Mike', 'Johnson', 'BSIS', 2);
+    </pre>
+    <a href="/Account/Login">← Back to Login</a>
+</body>
+</html>

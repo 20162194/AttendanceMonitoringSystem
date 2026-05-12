@@ -1,0 +1,241 @@
+﻿@using System.Data
+@model DataTable
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Time In - Attendance System</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: #f0f2f5;
+                color: #1a1a2e;
+            }
+
+            .navbar {
+                background: #1a1a2e;
+                color: white;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+                .navbar h2 {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                }
+
+                .navbar a {
+                    color: white;
+                    text-decoration: none;
+                    font-size: 0.85rem;
+                    background: rgba(255,255,255,0.15);
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                }
+
+            .container {
+                max-width: 700px;
+                margin: 2rem auto;
+                padding: 0 2rem;
+            }
+
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 2rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                border: 1px solid #e0e0e0;
+            }
+
+            .message {
+                background: #d4edda;
+                color: #155724;
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                margin-bottom: 1.5rem;
+                border-left: 4px solid #28a745;
+                font-size: 0.85rem;
+            }
+
+            .error {
+                background: #f8d7da;
+                color: #721c24;
+                border-left-color: #dc3545;
+            }
+
+            .datetime-container {
+                text-align: center;
+                margin-bottom: 2rem;
+                padding-bottom: 1.5rem;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .current-date {
+                font-size: 1rem;
+                color: #666;
+                margin-bottom: 0.5rem;
+            }
+
+            .current-time {
+                font-size: 2.5rem;
+                font-weight: 600;
+                color: #1a1a2e;
+                letter-spacing: 1px;
+            }
+
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 0.5rem;
+                font-weight: 600;
+                font-size: 0.85rem;
+                color: #1a1a2e;
+            }
+
+            select, input {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 0.85rem;
+                font-family: inherit;
+                transition: border-color 0.2s;
+            }
+
+                select:focus, input:focus {
+                    outline: none;
+                    border-color: #1a1a2e;
+                }
+
+            button {
+                width: 100%;
+                padding: 0.8rem;
+                background: #1a1a2e;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s;
+                margin-top: 0.5rem;
+            }
+
+                button:hover {
+                    background: #16213e;
+                }
+
+            .info-note {
+                margin-top: 1.5rem;
+                padding: 1rem;
+                background: #f8f9fa;
+                border-radius: 8px;
+                font-size: 0.75rem;
+                color: #666;
+                text-align: center;
+            }
+
+            .footer {
+                text-align: center;
+                padding: 1.5rem;
+                color: #888;
+                font-size: 0.75rem;
+                margin-top: 2rem;
+            }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>YOUR ATTENDANCE</h2>
+        <a href="/Attendance/Index">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="message">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="message error">@TempData["Error"]</div>
+        }
+
+        <div class="card">
+            <div class="datetime-container">
+                <div class="current-date" id="date"></div>
+                <div class="current-time" id="clock"></div>
+            </div>
+
+            <form method="post">
+                <div class="form-group">
+                    <label>Select Student</label>
+                    <select name="studentId" required>
+                        <option value="">-- Select Student --</option>
+                        @foreach (DataRow row in Model.Rows)
+                        {
+                            <option value="@row["student_id"]">@row["student_number"] - @row["last_name"], @row["first_name"]</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="present">Present</option>
+                        <option value="late">Late</option>
+                        <option value="excused">Excused</option>
+                        <option value="absent">Absent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Remarks (Optional)</label>
+                    <input type="text" name="remarks" placeholder="Enter remarks..." />
+                </div>
+
+                <button type="submit">Record Time In</button>
+            </form>
+
+            <div class="info-note">
+                <strong>Note:</strong> Each student can only have one attendance record per day.
+                Use the "Time Out" button in the Attendance Records page to record time out.
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>PRIVACY</p>
+    </div>
+
+    <script>
+            function updateClock() {
+                var now = new Date();
+                document.getElementById('clock').innerHTML = now.toLocaleTimeString();
+                document.getElementById('date').innerHTML = now.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+    </script>
+</body>
+</html>

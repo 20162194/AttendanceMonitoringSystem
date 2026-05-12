@@ -1,0 +1,281 @@
+﻿@using System.Data
+@model DataTable
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Records</title>
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: #f0f2f5;
+                color: #1a1a2e;
+            }
+
+            .navbar {
+                background: #1a1a2e;
+                color: white;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+                .navbar h2 {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                }
+
+                .navbar a {
+                    color: white;
+                    text-decoration: none;
+                    font-size: 0.85rem;
+                    background: rgba(255,255,255,0.15);
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                }
+
+            .container {
+                max-width: 1300px;
+                margin: 2rem auto;
+                padding: 0 2rem;
+            }
+
+            .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1.5rem;
+            }
+
+                .header h2 {
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    color: #1a1a2e;
+                }
+
+            table {
+                width: 100%;
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                border-collapse: collapse;
+            }
+
+            th {
+                background: #f8f9fa;
+                color: #1a1a2e;
+                padding: 1rem;
+                text-align: left;
+                font-weight: 600;
+                font-size: 0.8rem;
+                border-bottom: 2px solid #e0e0e0;
+            }
+
+            td {
+                padding: 0.85rem 1rem;
+                border-bottom: 1px solid #eee;
+                font-size: 0.85rem;
+            }
+
+            tr:hover {
+                background: #f8f9fa;
+            }
+
+            .status-present {
+                color: #28a745;
+                font-weight: 600;
+            }
+
+            .status-late {
+                color: #ffc107;
+                font-weight: 600;
+            }
+
+            .status-absent {
+                color: #dc3545;
+                font-weight: 600;
+            }
+
+            .status-excused {
+                color: #17a2b8;
+                font-weight: 600;
+            }
+
+            .btn-timeout {
+                background: #28a745;
+                color: white;
+                padding: 0.3rem 0.8rem;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.7rem;
+                font-weight: 500;
+            }
+
+                .btn-timeout:hover {
+                    background: #218838;
+                }
+
+            .badge-completed {
+                color: #888;
+                font-size: 0.7rem;
+            }
+
+            .message {
+                background: #d4edda;
+                color: #155724;
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                margin-bottom: 1.5rem;
+                border-left: 4px solid #28a745;
+                font-size: 0.85rem;
+            }
+
+            .error {
+                background: #f8d7da;
+                color: #721c24;
+                border-left-color: #dc3545;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 3rem;
+                color: #888;
+            }
+
+            .footer {
+                text-align: center;
+                padding: 1.5rem;
+                color: #888;
+                font-size: 0.75rem;
+                margin-top: 2rem;
+            }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>YOUR ATTENDANCE</h2>
+        <a href="/Attendance/Index">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="message">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="message error">@TempData["Error"]</div>
+        }
+
+        <div class="header">
+            <h2>Attendance Records</h2>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student Number</th>
+                    <th>Student Name</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in Model.Rows)
+                {
+                    string status = row["status"].ToString();
+                    string statusClass = "";
+                    switch (status)
+                    {
+                        case "present":
+                            statusClass = "status-present";
+                            break;
+                        case "late":
+                            statusClass = "status-late";
+                            break;
+                        case "absent":
+                            statusClass = "status-absent";
+                            break;
+                        case "excused":
+                            statusClass = "status-excused";
+                            break;
+                    }
+                    
+                    int attendanceId = Convert.ToInt32(row["attendance_id"]);
+                    
+                    string FormatTime(object timeValue)
+                    {
+                        if (timeValue == DBNull.Value || timeValue == null)
+                            return "-";
+                        
+                        if (timeValue is TimeSpan ts)
+                            return ts.ToString(@"hh\:mm");
+                        
+                        try
+                        {
+                            return Convert.ToDateTime(timeValue).ToString("hh:mm tt");
+                        }
+                        catch
+                        {
+                            return timeValue.ToString();
+                        }
+                    }
+                    
+                    <tr>
+                        <td>@Convert.ToDateTime(row["date"]).ToString("MMM dd, yyyy")</td>
+                        <td>@row["student_number"]</td>
+                        <td>@row["last_name"], @row["first_name"]</td>
+                        <td>@FormatTime(row["time_in"])</td>
+                        <td>@FormatTime(row["time_out"])</td>
+                        <td class="@statusClass">@status.ToUpper()</td>
+                        <td>@(row["remarks"].ToString() != "" ? row["remarks"] : "-")</td>
+                        <td>
+                            @if (row["time_out"] == DBNull.Value)
+                            {
+                                <form method="post" action="/Attendance/TimeOut" style="display:inline;">
+                                    <input type="hidden" name="attendanceId" value="@attendanceId" />
+                                    <button type="submit" class="btn-timeout">Time Out</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge-completed">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state">
+                <p>No attendance records found.</p>
+                <p style="font-size:0.8rem; margin-top:0.5rem;">Go to Time In page to record attendance.</p>
+            </div>
+        }
+    </div>
+
+    <div class="footer">
+        <p>PRIVACY</p>
+    </div>
+</body>
+</html>
